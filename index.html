@@ -4,6 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beam Analysis Plot</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.3/highcharts.js"></script>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        table{
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        td{
+            padding: 8px;
+        }
+
+        .chart-container{
+            margin-top: 40px;
+        }
+    </style>
 </head>
 <body>
     <form>
@@ -52,9 +72,17 @@
             </tr>
         </table>
     </form>
-    <canvas id="deflection_plot"></canvas>
-    <canvas id="shear_force_plot"></canvas>
-    <canvas id="bending_moment_plot"></canvas>
+    <div class="chart-container">
+        <div id="deflection_plot"></div>
+    </div>
+
+    <div class="chart-container">
+        <div id="shear_force_plot"></div>
+    </div>
+
+    <div class="chart-container">
+        <div id="bending_moment_plot"></div>
+    </div>
 
     <script src="js/beam-analysis.js"></script>
     <script src="js/analysis-plotter.js"></script>

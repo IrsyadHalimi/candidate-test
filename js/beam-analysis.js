@@ -110,26 +110,46 @@ BeamAnalysis.analyzer.simplySupported = class {
         this.load = load;
     }
     getDeflectionEquation(beam, load) {
+        const w = load;
+        const L = beam.primarySpan;
+        const EI = beam.material.properties.EI;
+        const j2 = 2;
+
         return function (x) {
+            x = Math.max(0, Math.min(x, L));
+            const y = -((w * x) / (24 * EI)) * (Math.pow(L, 3) - (2 * L * Math.pow(x, 2)) + Math.pow(x, 3)) * j2 * 1000;
+                
             return {
                 x: x,
-                y: null
+                y: y
             };
         };
     }
     getBendingMomentEquation(beam, load) {
+        const w = load;
+        const L = beam.primarySpan;
+
         return function (x) {
+            x = Math.max(0, Math.min(x, L));
+            const y = -((w * x / 2) * (L - x));
+
             return {
                 x: x,
-                y: null
+                y: y
             };
         };
     }
     getShearForceEquation(beam, load) {
+        const w = load;
+        const L = beam.primarySpan;
+
         return function (x) {
+            x = Math.max(0, Math.min(x, L));
+            const y = w * ((L / 2) - x);
+
             return {
                 x: x,
-                y: null
+                y: y
             };
         };
     }
@@ -148,26 +168,76 @@ BeamAnalysis.analyzer.twoSpanUnequal = class {
         this.load = load;
     }
     getDeflectionEquation(beam, load) {
+        const w = load;
+        const L1 = beam.primarySpan;
+        const L2 = beam.secondarySpan;
+        const EI = beam.material.properties.EI;
+        const totalLength = L1 + L2;
+
         return function (x) {
+            x = Math.max(0, Math.min(x, totalLength));
+            let y = 0;
+
+            // Left span
+            if (x <= L1) {
+                y = -((w * x) / (24 * EI)) * (Math.pow(L1, 3) - (2 * L1 * Math.pow(x, 2))+ Math.pow(x, 3)) * 1000;
+            } else { // Right span
+                const xr = x - L1;
+                y = -((w * xr) / (24 * EI)) * (Math.pow(L2, 3) - (2 * L2 * Math.pow(xr, 2)) + Math.pow(xr, 3)) * 1000;
+            }
+
             return {
                 x: x,
-                y: null
+                y: y
             };
         };
     }
     getBendingMomentEquation(beam, load) {
+        const w = load;
+        const L1 = beam.primarySpan;
+        const L2 = beam.secondarySpan;
+        const totalLength = L1 + L2;
+        const supportMoment = -(w * Math.pow(Math.min(L1, L2), 2)) / 8;
+
         return function (x) {
+            x = Math.max(0, Math.min(x, totalLength));
+            let y = 0;
+
+            // Left Span
+            if (x <= L1) {
+                y = ((w * x / 2) * (L1 - x)) + (supportMoment * (x / L1));
+            } else { // Right Span
+                const xr = x - L1;
+                y = ((w * xr / 2) * (L2 - xr)) + (supportMoment * ((L2 - xr) / L2));
+            }
+
             return {
                 x: x,
-                y: null
+                y: y
             };
         };
     }
     getShearForceEquation(beam, load) {
+        const w = load;
+        const L1 = beam.primarySpan;
+        const L2 = beam.secondarySpan;
+        const totalLength = L1 + L2;
+
         return function (x) {
+            x = Math.max(0, Math.min(x, totalLength));
+            let y = 0;
+
+            // Left Span
+            if (x <= L1) {
+                y = w * ((L1 / 2) - x);
+            } else { // Right Span
+                const xr = x - L1;
+                y = w * ((L2 / 2) - xr);
+            }
+
             return {
                 x: x,
-                y: null
+                y: y
             };
         };
     }
